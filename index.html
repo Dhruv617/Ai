@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NovaNews — Modern News Layout</title>
+  <meta name="description" content="Modern, responsive news website layout with breaking ticker, hero, categories, widgets, gallery, newsletter, and article view." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b0f14;          /* dark */
+      --card: rgba(255,255,255,0.06);
+      --muted: #94a3b8;       /* slate-400 */
+      --fg: #e5e7eb;          /* gray-200 */
+      --accent: #60a5fa;      /* blue-400 */
+      --accent2: #f472b6;     /* pink-400 */
+      --ok: #34d399;          /* green-400 */
+      --warn: #fb7185;        /* rose-400 */
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+      --radius: 18px;
+      --blur: 14px;
+    }
+
+    /* Light mode variables will toggle via .light class on body */
+    body.light{
+      --bg: #f7fafc;
+      --card: rgba(255,255,255,0.8);
+      --muted: #475569;
+      --fg: #0f172a;
+      --accent: #2563eb;
+      --accent2: #db2777;
+      --shadow: 0 10px 30px rgba(2,6,23,.15);
+    }
+
+    *{ box-sizing:border-box }
+    html,body{ margin:0; padding:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif; background: var(--bg); color: var(--fg); }
+
+    /* Background gradient */
+    body::before{
+      content:""; position:fixed; inset:0; z-index:-2;
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(96,165,250,.25), transparent 60%),
+                  radial-gradient(900px 500px at 90% -10%, rgba(244,114,182,.18), transparent 60%),
+                  radial-gradient(800px 400px at 50% 120%, rgba(34,197,94,.15), transparent 60%);
+      pointer-events:none;
+    }
+
+    /* Container */
+    .wrap{ max-width:1200px; margin-inline:auto; padding: 18px; }
+
+    /* Glass card */
+    .card{ background: var(--card); backdrop-filter: blur(var(--blur)); border:1px solid rgba(255,255,255,.08); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+    /* Header */
+    header{ position:sticky; top:0; z-index:50; backdrop-filter: blur(10px); }
+    .header-inner{ display:flex; align-items:center; gap:16px; padding:14px 18px; border-radius: 0 0 var(--radius) var(--radius); background: linear-gradient(180deg, rgba(0,0,0,.2), rgba(0,0,0,0)) }
+    .brand{ display:flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.3px; }
+    .brand .dot{ width:10px; height:10px; background:linear-gradient(135deg, var(--accent), var(--accent2)); border-radius:50%; box-shadow:0 0 20px rgba(96,165,250,.6) }
+    nav{ margin-left:auto; display:flex; gap:14px; flex-wrap:wrap }
+    nav a{ color:var(--fg); text-decoration:none; font-weight:600; opacity:.85 }
+    nav a:hover{ opacity:1; text-underline-offset:4px; text-decoration:underline }
+
+    .search{ display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.06) }
+    .search input{ background:transparent; border:0; outline:0; color:var(--fg); min-width:180px }
+
+    .toggle{ margin-left:8px; padding:8px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.1); cursor:pointer; user-select:none }
+
+    /* Breaking ticker */
+    .ticker{ display:flex; align-items:center; gap:14px; padding:10px 14px; margin: 8px 18px 0; }
+    .badge{ font-size:12px; padding:6px 10px; border-radius:999px; font-weight:700; background: linear-gradient(90deg, var(--warn), var(--accent2)); color:white }
+    .marquee{ overflow:hidden; white-space:nowrap; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent) }
+    .marquee span{ display:inline-block; padding-left:100%; animation:scroll 24s linear infinite }
+    @keyframes scroll{ to{ transform: translateX(-100%) } }
+
+    /* Grid */
+    .grid{ display:grid; gap:18px }
+    .grid-cols-3{ grid-template-columns: 2fr 1fr 1fr }
+    .grid-cols-2{ grid-template-columns: 2fr 1fr }
+    .grid-cols-4{ grid-template-columns: repeat(4,1fr) }
+    @media (max-width: 1024px){ .grid-cols-3{ grid-template-columns:1fr } .grid-cols-2{ grid-template-columns:1fr } .grid-cols-4{ grid-template-columns:1fr 1fr } }
+
+    /* Hero */
+    .hero{ padding:12px; }
+    .hero .main{ position:relative; overflow:hidden }
+    .hero .main img{ width:100%; height:380px; object-fit:cover; border-radius: var(--radius) }
+    .hero .overlay{ position:absolute; inset:0; display:flex; align-items:flex-end; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.6)); border-radius: var(--radius); padding:18px }
+    .hero h1{ margin:0; font-size: clamp(22px, 3.2vw, 38px); }
+    .hero .kickers{ display:flex; gap:10px; align-items:center; margin-bottom:10px }
+    .kicker{ font-size:12px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.14); font-weight:700 }
+
+    .side .story{ display:flex; gap:12px; padding:12px; }
+    .side .story img{ width:110px; height:78px; object-fit:cover; border-radius:12px }
+    .side .story h4{ margin:0 0 6px; font-size:15px }
+
+    /* Sections */
+    .section{ padding:12px }
+    .section h3{ margin:2px 6px 12px; font-size:22px }
+    .cards{ display:grid; grid-template-columns: repeat(3, 1fr); gap:14px }
+    @media (max-width: 900px){ .cards{ grid-template-columns: 1fr 1fr } }
+    @media (max-width: 600px){ .cards{ grid-template-columns: 1fr } }
+    .card-article{ padding:12px; display:flex; flex-direction:column; gap:10px }
+    .card-article img{ width:100%; height:160px; object-fit:cover; border-radius:12px }
+    .meta{ display:flex; gap:10px; align-items:center; font-size:12px; color:var(--muted) }
+    .title{ margin:0; font-weight:700; line-height:1.2 }
+
+    /* Sidebar widgets */
+    .widgets{ display:flex; flex-direction:column; gap:14px }
+    .widget{ padding:14px }
+    .widget h4{ margin:0 0 10px }
+    .stock, .weather{ display:flex; justify-content:space-between; font-size:14px; padding:6px 0; border-bottom:1px dashed rgba(255,255,255,.12) }
+
+    /* Gallery */
+    .gallery{ position:relative; overflow:hidden }
+    .gallery-track{ display:flex; gap:12px; overflow:auto; scroll-snap-type:x mandatory; padding-bottom:6px }
+    .gallery img{ width:260px; height:160px; object-fit:cover; border-radius:14px; scroll-snap-align:start }
+
+    /* Newsletter */
+    .newsletter{ display:flex; flex-direction:column; gap:12px; padding:18px; text-align:center }
+    .newsletter input{ padding:12px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.06); color:var(--fg); outline:0 }
+    .newsletter button{ padding:12px 16px; border-radius:12px; font-weight:700; border:0; background: linear-gradient(90deg, var(--accent), var(--accent2)); color:white; cursor:pointer }
+
+    /* Footer */
+    footer{ margin-top:24px; padding:24px 18px; font-size:14px; color:var(--muted) }
+    footer .cols{ display:grid; gap:18px; grid-template-columns: 2fr 1fr 1fr }
+    @media (max-width: 800px){ footer .cols{ grid-template-columns:1fr } }
+
+    /* Article View */
+    .article{ display:none; }
+    .article.active{ display:block }
+    .article .cover{ width:100%; height:380px; object-fit:cover; border-radius: var(--radius) }
+    .article .content{ padding: 14px 0; line-height:1.8; font-size:18px }
+    .chip{ display:inline-block; margin-right:8px; font-size:12px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.12) }
+
+    /* Utility */
+    .row{ display:flex; gap:18px }
+    .grow{ flex:1 }
+    .muted{ color:var(--muted) }
+    .click{ cursor:pointer }
+    .hidden{ display:none }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner wrap">
+      <div class="brand"><span class="dot"></span> <span>NovaNews</span></div>
+      <nav>
+        <a href="#">Home</a>
+        <a href="#cat-politics">Politics</a>
+        <a href="#cat-sports">Sports</a>
+        <a href="#cat-tech">Tech</a>
+        <a href="#cat-ent">Entertainment</a>
+        <a href="#cat-biz">Business</a>
+        <a href="#cat-world">World</a>
+        <a href="#cat-local">Local</a>
+      </nav>
+      <div class="search card">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="q" type="search" placeholder="Search stories..." />
+      </div>
+      <div id="themeToggle" class="toggle card" title="Toggle theme">🌓</div>
+    </div>
+
+    <!-- Breaking Ticker -->
+    <div class="ticker wrap card">
+      <span class="badge">BREAKING</span>
+      <div class="marquee">
+        <span>Markets rally as tech leads • Major storm expected to make landfall Friday • New smartphone launch breaks pre-order records • National team advances to finals • Government announces new digital policy</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN VIEW -->
+  <main id="home" class="wrap">
+    <!-- HERO -->
+    <section class="hero grid grid-cols-3">
+      <div class="main card">
+        <img src="https://images.unsplash.com/photo-1475724017904-b712052c192a?q=80&w=1600&auto=format&fit=crop" alt="City skyline"/>
+        <div class="overlay">
+          <div>
+            <div class="kickers"><span class="kicker">World</span><span class="kicker">Live</span></div>
+            <h1 class="click" onclick="openArticle(1)">Historic climate accord signed by 120 nations after marathon talks</h1>
+            <div class="meta"><span>8 min read</span> · <span>Updated 1h ago</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="side card">
+        <div class="story click" onclick="openArticle(2)">
+          <img src="https://images.unsplash.com/photo-1520975922284-7b774c43b6b5?q=80&w=1200&auto=format&fit=crop" alt="Tech"/>
+          <div>
+            <h4>Next‑gen AI chip promises 4× efficiency for data centers</h4>
+            <div class="meta"><span>Tech</span> · <span>42m ago</span></div>
+          </div>
+        </div>
+        <div class="story click" onclick="openArticle(3)">
+          <img src="https://images.unsplash.com/photo-1520975922284-7b774c43b6b5?q=80&w=1200&auto=format&fit=crop" alt="Business"/>
+          <div>
+            <h4>Central bank hints at steady rates amid inflation cooldown</h4>
+            <div class="meta"><span>Business</span> · <span>2h ago</span></div>
+          </div>
+        </div>
+        <div class="story click" onclick="openArticle(4)">
+          <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1200&auto=format&fit=crop" alt="Sports"/>
+          <div>
+            <h4>Underdogs stun champions to reach the final in a thriller</h4>
+            <div class="meta"><span>Sports</span> · <span>3h ago</span></div>
+          </div>
+        </div>
+      </div>
+      <aside class="widgets">
+        <div class="widget card">
+          <h4>Weather</h4>
+          <div class="weather"><span>Delhi</span><span>34°C</span></div>
+          <div class="weather"><span>Mumbai</span><span>31°C</span></div>
+          <div class="weather"><span>Bengaluru</span><span>26°C</span></div>
+        </div>
+        <div class="widget card">
+          <h4>Markets</h4>
+          <div class="stock"><span>NIFTY 50</span><strong>+0.9%</strong></div>
+          <div class="stock"><span>SENSEX</span><strong>+0.7%</strong></div>
+          <div class="stock"><span>BTC</span><strong>−1.2%</strong></div>
+        </div>
+        <div class="widget card">
+          <h4>Poll</h4>
+          <div class="muted">Do you support the new digital policy?</div>
+          <div style="display:flex; gap:8px; margin-top:10px">
+            <button class="newsletter button" onclick="vote(this)" style="padding:10px 12px; border-radius:10px; border:0; background:rgba(255,255,255,.12); color:var(--fg); cursor:pointer">Yes</button>
+            <button class="newsletter button" onclick="vote(this)" style="padding:10px 12px; border-radius:10px; border:0; background:rgba(255,255,255,.12); color:var(--fg); cursor:pointer">No</button>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- CATEGORY SECTIONS -->
+    <section id="cat-tech" class="section card">
+      <h3>Technology</h3>
+      <div class="cards">
+        <article class="card-article click" onclick="openArticle(2)">
+          <img src="https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=1600&auto=format&fit=crop" alt="AI"/>
+          <div class="meta"><span>AI</span> · <span>2h ago</span></div>
+          <h4 class="title">New model compresses training by 60% with sparse attention</h4>
+        </article>
+        <article class="card-article">
+          <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?q=80&w=1600&auto=format&fit=crop" alt="Gadget"/>
+          <div class="meta"><span>Gadgets</span> · <span>3h ago</span></div>
+          <h4 class="title">Foldable phone survives 300k bends in lab test</h4>
+        </article>
+        <article class="card-article">
+          <img src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?q=80&w=1600&auto=format&fit=crop" alt="Cloud"/>
+          <div class="meta"><span>Cloud</span> · <span>5h ago</span></div>
+          <h4 class="title">Startups flock to serverless for cost savings</h4>
+        </article>
+      </div>
+    </section>
+
+    <section id="cat-sports" class="section card">
+      <h3>Sports</h3>
+      <div class="cards">
+        <article class="card-article">
+          <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?q=80&w=1600&auto=format&fit=crop" alt="Cricket"/>
+          <div class="meta"><span>Cricket</span> · <span>10m ago</span></div>
+          <h4 class="title">Final set for Sunday after stunning chase</h4>
+        </article>
+        <article class="card-article">
+          <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1600&auto=format&fit=crop" alt="Football"/>
+          <div class="meta"><span>Football</span> · <span>1h ago</span></div>
+          <h4 class="title">Late winner seals dramatic comeback in semis</h4>
+        </article>
+        <article class="card-article">
+          <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?q=80&w=1600&auto=format&fit=crop" alt="Tennis"/>
+          <div class="meta"><span>Tennis</span> · <span>3h ago</span></div>
+          <h4 class="title">Young star upsets top seed in straight sets</h4>
+        </article>
+      </div>
+    </section>
+
+    <section class="section card">
+      <h3>Photo & Video Highlights</h3>
+      <div class="gallery">
+        <div class="gallery-track" id="gallery">
+          <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?q=80&w=1400&auto=format&fit=crop" alt="Gallery 1"/>
+          <img src="https://images.unsplash.com/photo-1483721310020-03333e577078?q=80&w=1400&auto=format&fit=crop" alt="Gallery 2"/>
+          <img src="https://images.unsplash.com/photo-1492571350019-22de08371fd3?q=80&w=1400&auto=format&fit=crop" alt="Gallery 3"/>
+          <img src="https://images.unsplash.com/photo-1509098681026-1d9b543fdaf6?q=80&w=1400&auto=format&fit=crop" alt="Gallery 4"/>
+          <img src="https://images.unsplash.com/photo-1483729558449-99ef09a8c325?q=80&w=1400&auto=format&fit=crop" alt="Gallery 5"/>
+        </div>
+      </div>
+    </section>
+
+    <section class="newsletter card">
+      <h3>Get the Daily Digest</h3>
+      <p class="muted">Top stories hand‑picked and delivered to your inbox.</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap">
+        <input type="email" placeholder="you@example.com" />
+        <button>Subscribe</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ARTICLE VIEW (simple SPA style) -->
+  <main id="article" class="wrap article">
+    <div class="card" style="padding:14px">
+      <div class="meta"><span class="chip">World</span><span>By Staff</span> · <span>Aug 29, 2025</span></div>
+      <h1 style="margin:8px 0 10px">Historic climate accord signed by 120 nations after marathon talks</h1>
+      <img class="cover" src="https://images.unsplash.com/photo-1475724017904-b712052c192a?q=80&w=1600&auto=format&fit=crop" alt="Article cover"/>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:12px">
+        <button onclick="alert('Reading aloud…')" style="padding:10px 12px; border-radius:10px; border:0; background:rgba(255,255,255,.12); color:var(--fg); cursor:pointer">▶️ Listen</button>
+        <button onclick="history.back(); showHome()" style="padding:10px 12px; border-radius:10px; border:0; background:rgba(255,255,255,.12); color:var(--fg); cursor:pointer">← Back</button>
+      </div>
+      <div class="content">
+        <p><strong>Summary:</strong> Leaders reached a late‑night agreement to accelerate clean energy, reduce emissions, and fund climate resilience in vulnerable regions. The pact includes near‑term targets and annual review checkpoints.</p>
+        <p>The summit concluded after 36 hours of continuous negotiations, with key breakthroughs on technology transfer and climate finance. Officials say the agreement could unlock billions in new investment for renewable infrastructure.</p>
+        <p>Experts hailed the accord as a “turning point” while warning that implementation will be crucial. Civil society groups called for transparent progress tracking and support for communities most affected by climate impacts.</p>
+        <h3>Key Points</h3>
+        <ul>
+          <li>120 signatories with binding interim targets for 2027 and 2030</li>
+          <li>Expanded climate finance with a focus on adaptation</li>
+          <li>Tech transfer framework and open standards for measurement</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="wrap">
+    <div class="card">
+      <div class="cols" style="padding:16px">
+        <div>
+          <strong>NovaNews</strong>
+          <p class="muted">Independent journalism powered by automation and thoughtful design.</p>
+        </div>
+        <div>
+          <div><a href="#" class="muted" style="text-decoration:none">About</a></div>
+          <div><a href="#" class="muted" style="text-decoration:none">Contact</a></div>
+          <div><a href="#" class="muted" style="text-decoration:none">Privacy</a></div>
+        </div>
+        <div>
+          <div class="muted">Follow</div>
+          <div>Twitter · Instagram · Telegram</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('light');
+      localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    });
+    // Restore theme
+    if(localStorage.getItem('theme') === 'light'){ document.body.classList.add('light'); }
+
+    // Simple article router
+    function openArticle(id){
+      window.location.hash = '#article';
+      document.getElementById('home').classList.add('hidden');
+      document.getElementById('article').classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    function showHome(){
+      window.location.hash = '';
+      document.getElementById('article').classList.remove('active');
+      document.getElementById('home').classList.remove('hidden');
+    }
+    window.addEventListener('hashchange', () => {
+      if(location.hash === '#article') openArticle(); else showHome();
+    });
+
+    // Poll demo
+    function vote(btn){ btn.textContent = 'Voted ✓'; btn.style.background='linear-gradient(90deg, var(--ok), var(--accent))'; }
+
+    // Basic search highlight (demo only)
+    const q = document.getElementById('q');
+    q.addEventListener('keydown', e => { if(e.key==='Enter'){ alert('Search: '+q.value); }});
+
+    // Auto scroll gallery to next image every few seconds
+    const gallery = document.getElementById('gallery');
+    let gi = 0; setInterval(()=>{ if(!gallery) return; gi=(gi+1)%gallery.children.length; gallery.children[gi].scrollIntoView({behavior:'smooth', inline:'start'}); }, 3500);
+  </script>
+</body>
+</html>
